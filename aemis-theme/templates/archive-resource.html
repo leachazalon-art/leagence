@@ -1,0 +1,76 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:html -->
+<main class="site-main" id="main">
+  <div class="academy-hero" style="padding-top:calc(64px + 3rem);">
+    <div class="container">
+      <p class="label-overline" style="margin-bottom:1rem;">ÆMIS Academy</p>
+      <?php
+        if ( is_tax( 'resource_type' ) ) {
+            $term = get_queried_object();
+            echo '<h1 style="font-size:clamp(2rem,4vw,3rem);margin-bottom:.75rem;">' . esc_html( $term->name ) . '</h1>';
+            if ( $term->description ) echo '<p style="max-width:560px;color:var(--aemis-text-secondary);">' . esc_html( $term->description ) . '</p>';
+        } elseif ( is_tax( 'resource_topic' ) ) {
+            $term = get_queried_object();
+            echo '<h1 style="font-size:clamp(2rem,4vw,3rem);margin-bottom:.75rem;">Academy — ' . esc_html( $term->name ) . '</h1>';
+        } else {
+            echo '<h1 style="font-size:clamp(2rem,4vw,3rem);margin-bottom:.75rem;">Toutes les ressources</h1>';
+        }
+      ?>
+      <div class="academy-nav">
+        <a href="/academy" class="academy-nav-pill <?php echo ! is_tax() ? 'active' : ''; ?>">Tout</a>
+        <?php
+          $types = get_terms( [ 'taxonomy' => 'resource_type', 'hide_empty' => true ] );
+          foreach ( $types as $type ) :
+            $active = is_tax( 'resource_type', $type ) ? ' active' : '';
+        ?>
+        <a href="<?php echo esc_url( get_term_link( $type ) ); ?>" class="academy-nav-pill<?php echo $active; ?>"><?php echo esc_html( $type->name ); ?></a>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <?php if ( have_posts() ) : ?>
+      <div class="resources-grid">
+        <?php
+          while ( have_posts() ) : the_post();
+            $rtypes   = get_the_terms( get_the_ID(), 'resource_type' );
+            $rtype    = $rtypes ? $rtypes[0] : null;
+            $rtopics  = get_the_terms( get_the_ID(), 'resource_topic' );
+            $type_slug = $rtype ? $rtype->slug : 'guide';
+        ?>
+        <a href="<?php the_permalink(); ?>" class="resource-card" data-type="<?php echo esc_attr( $type_slug ); ?>">
+          <div class="resource-card-meta">
+            <?php if ( $rtype ) : ?>
+            <span class="resource-badge resource-badge--<?php echo esc_attr( $rtype->slug ); ?>"><?php echo esc_html( $rtype->name ); ?></span>
+            <?php endif; ?>
+            <?php if ( $rtopics && ! is_wp_error( $rtopics ) ) : ?>
+            <span class="mono"><?php echo esc_html( $rtopics[0]->name ); ?></span>
+            <?php endif; ?>
+          </div>
+          <h3 class="resource-card-title"><?php the_title(); ?></h3>
+          <p class="resource-card-excerpt"><?php echo wp_trim_words( get_the_excerpt() ?: get_the_content(), 28 ); ?></p>
+          <div class="resource-card-footer">
+            <div class="resource-card-author">
+              <div class="avatar"></div>
+              <?php echo esc_html( get_the_author() ); ?>
+            </div>
+            <span class="resource-read-time"><?php echo esc_html( aemis_reading_time() ); ?></span>
+          </div>
+        </a>
+        <?php endwhile; ?>
+      </div>
+      <nav style="display:flex;gap:.5rem;justify-content:center;margin-top:3rem;" aria-label="Pagination">
+        <?php the_posts_pagination( [ 'prev_text' => '← Précédent', 'next_text' => 'Suivant →' ] ); ?>
+      </nav>
+      <?php else : ?>
+      <p style="color:var(--aemis-text-muted);text-align:center;padding:4rem 0;">Aucune ressource dans cette catégorie pour l'instant.</p>
+      <?php endif; ?>
+    </div>
+  </section>
+</main>
+<!-- /wp:html -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

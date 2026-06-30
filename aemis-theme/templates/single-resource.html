@@ -1,0 +1,159 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:html -->
+<main class="site-main academy-single" id="main">
+
+  <!-- ═══ SINGLE RESOURCE HEADER ══════════════════ -->
+  <div class="academy-single-header">
+    <div class="container">
+      <!-- Breadcrumb -->
+      <nav class="academy-breadcrumb" aria-label="Fil d'Ariane">
+        <a href="/">Accueil</a>
+        <span class="sep">›</span>
+        <a href="/academy">Academy</a>
+        <?php
+          $types = get_the_terms( get_the_ID(), 'resource_type' );
+          if ( $types && ! is_wp_error( $types ) ) :
+        ?>
+        <span class="sep">›</span>
+        <a href="<?php echo esc_url( get_term_link( $types[0] ) ); ?>"><?php echo esc_html( $types[0]->name ); ?></a>
+        <?php endif; ?>
+        <span class="sep">›</span>
+        <span><?php the_title(); ?></span>
+      </nav>
+
+      <!-- Meta -->
+      <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+        <?php if ( $types && ! is_wp_error( $types ) ) : ?>
+        <span class="resource-badge resource-badge--<?php echo esc_attr( $types[0]->slug ); ?>"><?php echo esc_html( $types[0]->name ); ?></span>
+        <?php endif; ?>
+        <?php
+          $topics = get_the_terms( get_the_ID(), 'resource_topic' );
+          if ( $topics && ! is_wp_error( $topics ) ) :
+            foreach ( $topics as $topic ) :
+        ?>
+        <span class="formerly-tag"><?php echo esc_html( $topic->name ); ?></span>
+        <?php endforeach; endif; ?>
+        <span class="resource-read-time"><?php echo esc_html( aemis_reading_time() ); ?></span>
+      </div>
+
+      <h1 class="academy-single-title"><?php the_title(); ?></h1>
+
+      <?php if ( get_the_excerpt() ) : ?>
+      <p style="max-width:640px;font-size:1.0625rem;color:var(--aemis-text-secondary);margin-top:1rem;line-height:1.75;">
+        <?php echo esc_html( get_the_excerpt() ); ?>
+      </p>
+      <?php endif; ?>
+
+      <!-- Author + date -->
+      <div style="display:flex;align-items:center;gap:1rem;margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid var(--aemis-border);">
+        <div class="author-block">
+          <div class="author-avatar">
+            <?php echo get_avatar( get_the_author_meta( 'ID' ), 40 ); ?>
+          </div>
+          <div>
+            <div class="author-name"><?php the_author(); ?></div>
+            <div class="author-role"><?php echo esc_html( get_the_author_meta( 'description' ) ?: 'Ingénieur ÆMIS' ); ?></div>
+          </div>
+        </div>
+        <span style="color:var(--aemis-border);">|</span>
+        <time style="font-size:.75rem;color:var(--aemis-text-muted);" datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>">
+          Publié le <?php echo esc_html( get_the_date( 'j F Y' ) ); ?>
+        </time>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CONTENT + SIDEBAR ══════════════════════ -->
+  <div class="container">
+    <div class="academy-content-layout">
+
+      <!-- Article -->
+      <article class="article-content">
+        <?php
+          if ( has_post_thumbnail() ) :
+            echo '<div style="margin-bottom:2rem;border-radius:var(--aemis-radius-lg);overflow:hidden;">';
+            the_post_thumbnail( 'large', [ 'style' => 'width:100%;height:auto;' ] );
+            echo '</div>';
+          endif;
+          the_content();
+        ?>
+      </article>
+
+      <!-- Sidebar -->
+      <aside class="academy-sidebar">
+
+        <!-- Table of Contents (populated by JS) -->
+        <div class="sidebar-widget">
+          <p class="sidebar-widget-title">Dans cet article</p>
+          <ul class="toc-list" id="toc" aria-label="Table des matières"></ul>
+        </div>
+
+        <!-- Related products -->
+        <?php
+          $product_ids = get_post_meta( get_the_ID(), '_related_products', true );
+          if ( $product_ids && class_exists( 'WooCommerce' ) ) :
+        ?>
+        <div class="sidebar-widget">
+          <p class="sidebar-widget-title">Produits associés</p>
+          <?php
+            $products = new WP_Query( [ 'post_type' => 'product', 'post__in' => (array) $product_ids, 'posts_per_page' => 3 ] );
+            while ( $products->have_posts() ) : $products->the_post();
+          ?>
+          <a href="<?php the_permalink(); ?>" style="display:flex;align-items:center;gap:.75rem;padding:.625rem 0;border-bottom:1px solid var(--aemis-border);text-decoration:none;color:inherit;">
+            <?php if ( has_post_thumbnail() ) : ?>
+            <div style="width:40px;height:40px;border-radius:4px;overflow:hidden;flex-shrink:0;background:var(--aemis-surface-raised);">
+              <?php the_post_thumbnail( 'thumbnail', [ 'style' => 'width:100%;height:100%;object-fit:cover;' ] ); ?>
+            </div>
+            <?php endif; ?>
+            <span style="font-size:.8125rem;font-weight:600;color:var(--aemis-text);"><?php the_title(); ?></span>
+          </a>
+          <?php endwhile; wp_reset_postdata(); ?>
+        </div>
+        <?php endif; ?>
+
+        <!-- Related resources -->
+        <?php
+          $topics = get_the_terms( get_the_ID(), 'resource_topic' );
+          $topic_ids = $topics ? wp_list_pluck( $topics, 'term_id' ) : [];
+          $related = new WP_Query( [
+            'post_type'      => 'resource',
+            'posts_per_page' => 4,
+            'post__not_in'   => [ get_the_ID() ],
+            'tax_query'      => $topic_ids ? [ [ 'taxonomy' => 'resource_topic', 'field' => 'term_id', 'terms' => $topic_ids ] ] : [],
+          ] );
+          if ( $related->have_posts() ) :
+        ?>
+        <div class="sidebar-widget">
+          <p class="sidebar-widget-title">Sur le même sujet</p>
+          <div style="display:flex;flex-direction:column;gap:.25rem;">
+          <?php while ( $related->have_posts() ) : $related->the_post();
+            $rtypes = get_the_terms( get_the_ID(), 'resource_type' );
+            $rtype  = $rtypes ? $rtypes[0] : null;
+          ?>
+          <a href="<?php the_permalink(); ?>" style="padding:.625rem .5rem;border-radius:var(--aemis-radius-sm);text-decoration:none;transition:background var(--aemis-transition);" onmouseover="this.style.background='rgba(124,58,237,.05)'" onmouseout="this.style.background='transparent'">
+            <?php if ( $rtype ) : ?>
+            <span class="resource-badge resource-badge--<?php echo esc_attr( $rtype->slug ); ?>" style="margin-bottom:.25rem;"><?php echo esc_html( $rtype->name ); ?></span>
+            <?php endif; ?>
+            <p style="margin:0;font-size:.8125rem;font-weight:600;color:var(--aemis-text);line-height:1.35;"><?php the_title(); ?></p>
+          </a>
+          <?php endwhile; wp_reset_postdata(); ?>
+          </div>
+        </div>
+        <?php endif; ?>
+
+        <!-- CTA -->
+        <div class="sidebar-widget" style="background:rgba(124,58,237,.06);border-color:rgba(124,58,237,.2);">
+          <p class="sidebar-widget-title" style="color:var(--aemis-violet);">Un projet ?</p>
+          <p style="font-size:.8125rem;color:var(--aemis-text-secondary);margin-bottom:1rem;">Nos ingénieurs peuvent vous accompagner sur ce sujet.</p>
+          <a href="/contact" class="btn btn-primary" style="width:100%;justify-content:center;">Contacter un expert</a>
+        </div>
+
+      </aside>
+    </div>
+  </div>
+
+</main>
+<!-- /wp:html -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

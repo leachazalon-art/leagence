@@ -1,0 +1,41 @@
+/* ÆMIS — Editor Styles */
+.editor-styles-wrapper {
+  background-color: #0F1118 !important;
+  color: #F2F3F7 !important;
+  font-family: 'Montserrat', system-ui, sans-serif !important;
+  font-size: 16px !important;
+  line-height: 1.7 !important;
+}
+
+.editor-styles-wrapper h1,
+.editor-styles-wrapper h2,
+.editor-styles-wrapper h3,
+.editor-styles-wrapper h4 {
+  color: #F2F3F7;
+  letter-spacing: -.02em;
+}
+
+.editor-styles-wrapper p { color: #8B8FA8; }
+.editor-styles-wrapper a { color: #7C3AED; }
+
+.editor-styles-wrapper code {
+  background: #161822;
+  color: #F2F3F7;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: .8125em;
+}
+
+.editor-styles-wrapper pre {
+  background: #161822;
+  border: 1px solid #1E2130;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.editor-styles-wrapper blockquote {
+  border-left: 3px solid #7C3AED;
+  padding-left: 1.5rem;
+  margin-left: 0;
+  color: #8B8FA8;
+}

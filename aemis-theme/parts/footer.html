@@ -1,0 +1,103 @@
+<!-- wp:html -->
+<footer class="site-footer" role="contentinfo">
+  <div class="container">
+
+    <div class="footer-grid">
+
+      <div class="footer-brand">
+        <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="site-logo" aria-label="ÆMIS">
+          <?php
+            $logo = get_theme_mod( 'custom_logo' );
+            if ( $logo ) {
+                echo wp_get_attachment_image( $logo, 'full', false, [ 'alt' => 'ÆMIS' ] );
+            } else {
+                echo '<span style="font-size:1.125rem;font-weight:800;color:#fff;">ÆMIS</span>';
+            }
+          ?>
+        </a>
+        <p>RF & Microwave · DC Power · Wireless · Integrated Solutions.</p>
+        <p style="margin-top:.5rem;font-size:.6875rem;">
+          <span class="formerly-tag">formerly AMCAD</span>
+          <span class="formerly-tag" style="margin-left:.375rem;">formerly ITEST</span>
+          <span class="formerly-tag" style="margin-left:.375rem;">formerly WUPATEC</span>
+        </p>
+      </div>
+
+      <div>
+        <p class="footer-col-title">Solutions</p>
+        <?php
+          wp_nav_menu( [
+            'theme_location' => 'footer-1',
+            'container'      => false,
+            'menu_class'     => 'footer-nav',
+            'fallback_cb'    => function () {
+                echo '<ul class="footer-nav">';
+                echo '<li><a href="/solutions/rf-microwave">RF & Microwave Test</a></li>';
+                echo '<li><a href="/solutions/dc-power">DC Power & Reliability</a></li>';
+                echo '<li><a href="/solutions/wireless">Wireless Connectivity</a></li>';
+                echo '<li><a href="/solutions/integrated">Solutions intégrées</a></li>';
+                echo '<li><a href="/boutique">Catalogue produits</a></li>';
+                echo '</ul>';
+            },
+          ] );
+        ?>
+      </div>
+
+      <div>
+        <p class="footer-col-title">Academy</p>
+        <ul class="footer-nav">
+          <li><a href="/academy">Toutes les ressources</a></li>
+          <li><a href="/academy/type/guide">Guides techniques</a></li>
+          <li><a href="/academy/type/case-study">Études de cas</a></li>
+          <li><a href="/academy/type/white-paper">Livres blancs</a></li>
+          <li><a href="/academy/type/video">Vidéos & démos</a></li>
+          <li><a href="/academy/type/faq">FAQ experte</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-col-title">Entreprise</p>
+        <?php
+          wp_nav_menu( [
+            'theme_location' => 'footer-2',
+            'container'      => false,
+            'menu_class'     => 'footer-nav',
+            'fallback_cb'    => function () {
+                echo '<ul class="footer-nav">';
+                echo '<li><a href="/a-propos">À propos d\'ÆMIS</a></li>';
+                echo '<li><a href="/marches">Marchés</a></li>';
+                echo '<li><a href="/news">Actualités</a></li>';
+                echo '<li><a href="/contact">Contact</a></li>';
+                echo '<li><a href="/amcad">formerly AMCAD</a></li>';
+                echo '<li><a href="/itest">formerly ITEST</a></li>';
+                echo '<li><a href="/wupatec">formerly WUPATEC</a></li>';
+                echo '</ul>';
+            },
+          ] );
+        ?>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <p>© <?php echo date( 'Y' ); ?> ÆMIS. Tous droits réservés.</p>
+      <?php
+        wp_nav_menu( [
+          'theme_location' => 'footer-3',
+          'container'      => false,
+          'menu_class'     => 'footer-nav',
+          'items_wrap'     => '<ul class="footer-nav" style="flex-direction:row;gap:1.5rem;">%3$s</ul>',
+          'fallback_cb'    => function () {
+              echo '<ul class="footer-nav" style="flex-direction:row;gap:1.5rem;list-style:none;margin:0;padding:0;display:flex;">';
+              echo '<li><a href="/mentions-legales">Mentions légales</a></li>';
+              echo '<li><a href="/confidentialite">Confidentialité</a></li>';
+              echo '<li><a href="/cgv">CGV</a></li>';
+              echo '</ul>';
+          },
+        ] );
+      ?>
+    </div>
+
+  </div>
+</footer>
+<!-- /wp:html -->

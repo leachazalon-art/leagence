@@ -1,0 +1,29 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:html -->
+<main class="site-main" id="main" style="padding-top:64px;">
+  <section class="section">
+    <div class="container">
+      <?php if ( have_posts() ) : ?>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem;">
+        <?php while ( have_posts() ) : the_post(); ?>
+        <article style="background:var(--aemis-surface);border:1px solid var(--aemis-border);border-radius:var(--aemis-radius-lg);padding:1.75rem;">
+          <?php if ( has_post_thumbnail() ) : ?>
+          <div style="margin-bottom:1rem;border-radius:var(--aemis-radius);overflow:hidden;"><?php the_post_thumbnail( 'medium', [ 'style' => 'width:100%;height:180px;object-fit:cover;' ] ); ?></div>
+          <?php endif; ?>
+          <p style="font-size:.75rem;color:var(--aemis-text-muted);margin-bottom:.5rem;"><?php echo get_the_date( 'j F Y' ); ?></p>
+          <h2 style="font-size:1.0625rem;margin-bottom:.75rem;"><a href="<?php the_permalink(); ?>" style="color:var(--aemis-text);text-decoration:none;"><?php the_title(); ?></a></h2>
+          <p style="font-size:.875rem;color:var(--aemis-text-secondary);"><?php the_excerpt(); ?></p>
+        </article>
+        <?php endwhile; ?>
+      </div>
+      <?php the_posts_pagination(); ?>
+      <?php else : ?>
+      <p style="color:var(--aemis-text-muted);">Aucun contenu trouvé.</p>
+      <?php endif; ?>
+    </div>
+  </section>
+</main>
+<!-- /wp:html -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

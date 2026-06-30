@@ -1,0 +1,42 @@
+<!-- wp:html -->
+<header class="site-header" role="banner">
+  <div class="header-inner">
+
+    <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="site-logo" aria-label="ÆMIS — Accueil">
+      <?php
+        $logo = get_theme_mod( 'custom_logo' );
+        if ( $logo ) {
+            echo wp_get_attachment_image( $logo, 'full', false, [ 'alt' => 'ÆMIS' ] );
+        } else {
+            echo '<span style="font-size:1.125rem;font-weight:800;letter-spacing:-.02em;color:#fff;">ÆMIS</span>';
+        }
+      ?>
+    </a>
+
+    <nav class="nav-primary" id="nav-primary" aria-label="Navigation principale">
+      <?php
+        wp_nav_menu( [
+            'theme_location' => 'primary',
+            'container'      => false,
+            'menu_class'     => '',
+            'fallback_cb'    => function () {
+                echo '<a href="/solutions">Solutions</a>';
+                echo '<a href="/marches">Marchés</a>';
+                echo '<a href="/academy" class="menu-item-academy">Academy</a>';
+                echo '<a href="/a-propos">À propos</a>';
+            },
+        ] );
+      ?>
+    </nav>
+
+    <div class="header-actions">
+      <a href="/contact" class="btn btn-ghost btn-sm">Contact</a>
+      <a href="/boutique" class="btn btn-primary btn-sm">Produits</a>
+      <button class="nav-toggle" aria-controls="nav-primary" aria-expanded="false" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+  </div>
+</header>
+<!-- /wp:html -->

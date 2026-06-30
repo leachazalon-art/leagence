@@ -1,0 +1,163 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:html -->
+<main class="site-main" id="main">
+
+  <!-- ═══ ACADEMY HERO ════════════════════════════ -->
+  <div class="academy-hero" style="padding-top:calc(64px + 3rem);">
+    <div class="container">
+      <p class="label-overline" style="margin-bottom:1rem;">ÆMIS Academy</p>
+      <h1 style="font-size:clamp(2rem,4vw,3.5rem);margin-bottom:.75rem;">
+        La bibliothèque technique<br>des ingénieurs RF et power.
+      </h1>
+      <p style="max-width:560px;color:var(--aemis-text-secondary);font-size:1rem;margin-bottom:0;">
+        Guides approfondis, études de cas, livres blancs et FAQ signés par les ingénieurs ÆMIS. Des réponses concrètes aux vraies questions du terrain — pas un blog.
+      </p>
+
+      <!-- Type filters -->
+      <div class="academy-nav">
+        <a href="/academy" class="academy-nav-pill active" data-filter="all">Tout</a>
+        <a href="/academy/type/guide" class="academy-nav-pill" data-filter="guide">Guides techniques</a>
+        <a href="/academy/type/case-study" class="academy-nav-pill" data-filter="case-study">Études de cas</a>
+        <a href="/academy/type/white-paper" class="academy-nav-pill" data-filter="white-paper">Livres blancs</a>
+        <a href="/academy/type/application-note" class="academy-nav-pill" data-filter="application-note">Notes d'application</a>
+        <a href="/academy/type/faq" class="academy-nav-pill" data-filter="faq">FAQ experte</a>
+        <a href="/academy/type/video" class="academy-nav-pill" data-filter="video">Vidéos & démos</a>
+      </div>
+
+      <!-- Topic filters -->
+      <div class="academy-nav" style="margin-top:.5rem;">
+        <span style="font-size:.6875rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--aemis-text-muted);align-self:center;">Domaine :</span>
+        <a href="/academy/domaine/rf-microwave" class="academy-nav-pill">RF & Microwave</a>
+        <a href="/academy/domaine/dc-power" class="academy-nav-pill">DC Power</a>
+        <a href="/academy/domaine/wireless" class="academy-nav-pill">Wireless</a>
+        <a href="/academy/domaine/semiconductor" class="academy-nav-pill">Semiconducteurs</a>
+        <a href="/academy/domaine/defense-space" class="academy-nav-pill">Défense & Espace</a>
+        <a href="/academy/domaine/quantum" class="academy-nav-pill">Quantum</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RESOURCES GRID ═══════════════════════════ -->
+  <section class="section">
+    <div class="container">
+
+      <?php
+        $paged = get_query_var( 'paged' ) ?: 1;
+        $query = new WP_Query( [
+            'post_type'      => 'resource',
+            'posts_per_page' => 12,
+            'paged'          => $paged,
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+        ] );
+
+        if ( $query->have_posts() ) :
+      ?>
+      <div class="resources-grid">
+        <?php
+          $first = true;
+          while ( $query->have_posts() ) : $query->the_post();
+            $types    = get_the_terms( get_the_ID(), 'resource_type' );
+            $type     = $types ? $types[0] : null;
+            $topics   = get_the_terms( get_the_ID(), 'resource_topic' );
+            $read_time = aemis_reading_time();
+            $type_slug = $type ? $type->slug : 'guide';
+        ?>
+        <a href="<?php the_permalink(); ?>"
+           class="resource-card<?php echo $first ? ' resource-featured' : ''; ?>"
+           data-type="<?php echo esc_attr( $type_slug ); ?>">
+          <?php if ( $first && has_post_thumbnail() ) : ?>
+          <div class="resource-card-image">
+            <?php the_post_thumbnail( 'large', [ 'alt' => '' ] ); ?>
+          </div>
+          <?php endif; ?>
+          <div style="padding: <?php echo $first ? '1.75rem' : '0'; ?>;">
+            <div class="resource-card-meta">
+              <?php if ( $type ) : ?>
+              <span class="resource-badge resource-badge--<?php echo esc_attr( $type->slug ); ?>">
+                <?php echo esc_html( $type->name ); ?>
+              </span>
+              <?php endif; ?>
+              <?php if ( $topics && ! is_wp_error( $topics ) ) : ?>
+              <span class="mono"><?php echo esc_html( $topics[0]->name ); ?></span>
+              <?php endif; ?>
+            </div>
+            <h3 class="resource-card-title" style="margin-top:.75rem;"><?php the_title(); ?></h3>
+            <p class="resource-card-excerpt"><?php echo wp_trim_words( get_the_excerpt() ?: get_the_content(), 28 ); ?></p>
+            <div class="resource-card-footer">
+              <div class="resource-card-author">
+                <div class="avatar"></div>
+                <?php echo esc_html( get_the_author() ); ?>
+              </div>
+              <span class="resource-read-time"><?php echo esc_html( $read_time ); ?></span>
+            </div>
+          </div>
+        </a>
+        <?php $first = false; endwhile; wp_reset_postdata(); ?>
+      </div>
+
+      <?php
+        // Pagination
+        $pages = paginate_links( [
+            'total'     => $query->max_num_pages,
+            'current'   => $paged,
+            'type'      => 'array',
+            'prev_text' => '← Précédent',
+            'next_text' => 'Suivant →',
+        ] );
+        if ( $pages ) :
+      ?>
+      <nav style="display:flex;gap:.5rem;justify-content:center;margin-top:3rem;" aria-label="Pagination">
+        <?php foreach ( $pages as $page ) : ?>
+        <span style="font-size:.875rem;"><?php echo $page; ?></span>
+        <?php endforeach; ?>
+      </nav>
+      <?php endif; ?>
+
+      <?php else : ?>
+      <div style="text-align:center;padding:5rem 0;color:var(--aemis-text-muted);">
+        <p style="font-size:1rem;">Les premières ressources seront publiées prochainement.</p>
+        <a href="/contact" class="btn btn-ghost" style="margin-top:1rem;">Suggérer un sujet</a>
+      </div>
+      <?php endif; ?>
+
+    </div>
+  </section>
+
+  <!-- ═══ ANSWER MAP TEASER ════════════════════════ -->
+  <section style="background:var(--aemis-surface);border-top:1px solid var(--aemis-border);padding-block:4rem;">
+    <div class="container">
+      <div class="section-header section-header--centered">
+        <p class="label-overline">ÆMIS Answer Map</p>
+        <h2 style="font-size:clamp(1.5rem,3vw,2.25rem);">Les questions que<br>les ingénieurs posent vraiment.</h2>
+        <p class="section-subtitle" style="margin-top:.75rem;">Chaque ressource répond à une question précise — et une seule.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1px;background:var(--aemis-border);border:1px solid var(--aemis-border);border-radius:var(--aemis-radius-xl);overflow:hidden;margin-top:2.5rem;">
+        <?php
+          $questions = [
+            [ 'How to avoid self-heating in pulsed IV measurements?', 'rf-microwave', 'Guide technique' ],
+            [ 'How to synchronize RF and DC pulses for a power amplifier test?', 'rf-microwave', 'Note d\'application' ],
+            [ 'How to build a modular RF test bench under 110 GHz?', 'rf-microwave', 'Guide technique' ],
+            [ 'How do I power a quantum computing setup?', 'dc-power', 'FAQ experte' ],
+            [ 'How to reduce power consumption in wireless comms?', 'wireless', 'Guide technique' ],
+            [ 'What is load-pull characterization?', 'rf-microwave', 'FAQ experte' ],
+          ];
+          foreach ( $questions as $q ) :
+        ?>
+        <div style="background:var(--aemis-surface);padding:1.25rem 1.5rem;display:flex;align-items:flex-start;gap:.875rem;">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--aemis-gradient);flex-shrink:0;margin-top:.4rem;"></div>
+          <div>
+            <p style="margin:0 0 .25rem;font-size:.875rem;font-weight:600;color:var(--aemis-text);"><?php echo esc_html( $q[0] ); ?></p>
+            <span class="mono"><?php echo esc_html( $q[2] ); ?></span>
+          </div>
+        </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </section>
+
+</main>
+<!-- /wp:html -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->
